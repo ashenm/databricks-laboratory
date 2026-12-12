@@ -56,12 +56,23 @@ resource "databricks_mws_permission_assignment" "readers" {
   depends_on   = [databricks_metastore_assignment.main]
 }
 
+resource "databricks_mws_permission_assignment" "data_readers" {
+  workspace_id = databricks_mws_workspaces.main.workspace_id
+  principal_id = data.databricks_group.data_readers.id
+  permissions  = ["USER"]
+  depends_on   = [databricks_metastore_assignment.main]
+}
+
 data "databricks_group" "sudoers" {
   display_name = "one-env-laboratory-sudoers"
 }
 
 data "databricks_group" "readers" {
   display_name = "one-env-laboratory-readers"
+}
+
+data "databricks_group" "data_readers" {
+  display_name = "one-env-laboratory-data-readers"
 }
 
 data "databricks_aws_assume_role_policy" "main" {

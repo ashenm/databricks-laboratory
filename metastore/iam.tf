@@ -6,6 +6,10 @@ resource "databricks_group" "readers" {
   display_name = lower("${var.metastore_name}-readers")
 }
 
+resource "databricks_group" "data_readers" {
+  display_name = lower("${var.metastore_name}-data-readers")
+}
+
 resource "databricks_group_member" "sudoer" {
   group_id  = databricks_group.sudoers.id
   member_id = data.databricks_user.sudoer.id
