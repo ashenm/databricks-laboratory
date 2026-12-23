@@ -42,29 +42,25 @@ resource "databricks_ai_gateway_model_service" "whitelist_models" {
   }
 }
 
-resource "databricks_policy_info" "whitelist_models" {
-  for_each = { for combination in setproduct(local.whitelist_models, keys(local.guardrails)) : join("-", combination) => {
-    model     = combination[0]
-    guardrail = combination[1]
-  } }
-
-  name                  = each.value.guardrail
+resource "databricks_policy_info" "main" {
+  for_each              = local.guardrails
+  name                  = each.key
   for_securable_type    = "MODEL_SERVICE"
-  on_securable_type     = "MODEL_SERVICE"
+  on_securable_type     = "SCHEMA"
   policy_type           = "POLICY_TYPE_SERVICE"
-  on_securable_fullname = trimprefix(databricks_ai_gateway_model_service.whitelist_models[each.value.model].name, "model-services/")
+  on_securable_fullname = data.databricks_schema.whitelist_models.id
   to_principals         = ["account users"]
 
   service = {
     builtin = {
       llm_judge = {
-        guardrail          = local.guardrails[each.value.guardrail].policy
+        guardrail          = each.value.policy
         model_service_name = "model-services/system.ai.gemini-3-5-flash"
       }
     }
 
     mode   = "ENFORCE"
-    phases = local.guardrails[each.value.guardrail].phases
+    phases = each.value.phases
   }
 }
 
