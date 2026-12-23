@@ -38,6 +38,10 @@ locals {
   vault = jsondecode(data.aws_secretsmanager_secret_version.vault.secret_string)
 }
 
+module "consts" {
+  source = "../../../modules/consts"
+}
+
 data "aws_secretsmanager_secret_version" "vault" {
   secret_id     = one(data.aws_secretsmanager_secrets.vault.arns)
   version_stage = "AWSCURRENT"
@@ -112,8 +116,11 @@ module "baselines" {
 
 resource "databricks_workspace_conf" "main" {
   custom_config = {
-    enableTokensConfig  = "true"
-    enableIpAccessLists = "false"
+    enableTokensConfig           = "true"
+    enableIpAccessLists          = "false"
+    enableProjectsAllowList      = "true"
+    projectsAllowListPermissions = "ALLOWLISTED_COMMIT_PUSH"
+    projectsAllowList            = join(",", module.consts.git_url_whitelist)
   }
 }
 
